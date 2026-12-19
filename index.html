@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#24074f">
 <meta property="og:title" content="めすもりゲーム">
 <meta property="og:description" content="同じメンバーをくっつけて進化！ めすもりを目指せ">
-<link rel="icon" href="img/icon.png">
-<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&display=swap">
@@ -124,7 +124,7 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
  <div id="hud">
   <div class="box"><span class="lab">SCORE</span><b class="num" id="score" data-t="0">0</b></div>
   <div class="box"><span class="lab">BEST</span><b class="num" id="best" data-t="0">0</b></div>
-  <div class="nx"><span class="lab">NEXT</span><div class="nxc"><img id="nextImg" src="img/machico.webp" alt="つぎ: Machico"></div></div>
+  <div class="nx"><span class="lab">NEXT</span><div class="nxc"><img id="nextImg" src="machico.webp" alt="つぎ: Machico"></div></div>
  </div>
 
  <style>
@@ -222,7 +222,7 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
   <svg class="biglogo" viewBox="0 0 330 74" role="img" aria-label="めすもりゲーム"><use href="#logo"/></svg>
   <span class="pill">BIJULABO ORIGINAL GAME</span>
   <div class="evo lineup" id="lineup" aria-label="進化の順番"></div>
-  <p class="ngnote"><img src="img/gray.webp" alt=""><span>灰色の<b>合成不可能めすもり</b>は、だれとも合成できないジャマもの。めすもりが生まれると浄化されるよ。</span></p>
+  <p class="ngnote"><img src="gray.webp" alt=""><span>灰色の<b>合成不可能めすもり</b>は、だれとも合成できないジャマもの。めすもりが生まれると浄化されるよ。</span></p>
   <div class="row"><button class="btn big" id="bStart" disabled>よみこみ中…</button></div>
   <div class="row"><button class="btn sub" id="bRank2">ランキング</button><button class="btn sub" id="bHow">あそびかた</button><button class="btn sub" id="bQR">QRでシェア</button></div>
   <p class="small" id="loadMsg">音が出ます（iPhoneはマナーモードを解除してね）</p>
@@ -282,8 +282,8 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
  </section>
 </div>
 
-<script src="lib/matter.min.js"></script>
-<script src="lib/qrcode.js"></script>
+<script src="matter.min.js"></script>
+<script src="qrcode.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -426,7 +426,7 @@ const nm=$('nm'),bReg=$('bReg'),regMsg=$('regMsg'),fReg=$('fReg');
 
 // ---- images ----
 const IMG={};
-const imgReady=Promise.all([...LV,GRAY].map(d=>new Promise(res=>{const im=new Image();im.onload=()=>res();im.onerror=()=>res();im.src='img/'+d.key+'.webp';IMG[d.key]=im;})));
+const imgReady=Promise.all([...LV,GRAY].map(d=>new Promise(res=>{const im=new Image();im.onload=()=>res();im.onerror=()=>res();im.src=''+d.key+'.webp';IMG[d.key]=im;})));
 
 // ---- state ----
 let M=null,engine=null,booted=false,ready=false;
@@ -667,7 +667,7 @@ function tickHud(s){
   setNum(elScore,shown); setNum(elBest,Math.max(best,shown));
  }
 }
-function updNext(){ const d=defOf(nxt); elNext.src='img/'+d.key+'.webp'; elNext.alt='つぎ: '+d.name; }
+function updNext(){ const d=defOf(nxt); elNext.src=''+d.key+'.webp'; elNext.alt='つぎ: '+d.name; }
 function banner(name,sub,big){
  const d=document.createElement('div'); d.className='bn'+(big?' big':'');
  const n=document.createElement('div'); n.className='nm gl'; n.textContent=name; n.dataset.t=name; d.append(n);
@@ -680,13 +680,13 @@ function chain(el,sizes,labels,gray){
  LV.forEach((d,i)=>{
   if(i){ const a=document.createElement('span'); a.className='ar'; a.textContent='›'; el.append(a); }
   const f=document.createElement('span'); f.className='ev';
-  const im=new Image(); im.src='img/'+d.key+'.webp'; im.alt=labels?'':d.name; im.width=im.height=sizes[i]; f.append(im);
+  const im=new Image(); im.src=''+d.key+'.webp'; im.alt=labels?'':d.name; im.width=im.height=sizes[i]; f.append(im);
   if(labels){ const s=document.createElement('small'); s.textContent=d.name; f.append(s); }
   el.append(f);
  });
  if(!gray) return;
  const f=document.createElement('span'); f.className='ev ng';
- const im=new Image(); im.src='img/gray.webp'; im.alt='合成不可能めすもり（合成できない）'; im.width=im.height=sizes[6]; f.append(im);
+ const im=new Image(); im.src='gray.webp'; im.alt='合成不可能めすもり（合成できない）'; im.width=im.height=sizes[6]; f.append(im);
  const b=document.createElement('b'); b.innerHTML='<svg viewBox="0 0 24 24"><use href="#i-x"/></svg>'; f.append(b);
  el.append(f);
 }
