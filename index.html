@@ -117,13 +117,15 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
  .num::after{color:transparent;background:linear-gradient(180deg,#ffd3f6 0%,#ff5fd2 52%,#a35bff 100%);-webkit-background-clip:text;background-clip:text}
  #best{font-size:20px;margin-top:3px}
  .nx{display:grid;justify-items:center;align-content:center;gap:1px;padding:0 2px}
+ .box.hurry{border-color:#ffd0dc;box-shadow:0 0 0 2px #ff3d6e,0 0 18px rgba(255,61,110,.8);animation:hb .5s ease-in-out infinite alternate}
+ @keyframes hb{to{transform:scale(1.04)}}
  .nx .lab{color:var(--cyan)}
  .nxc{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#4a179e 0,#1f0757 72%);border:2.5px solid #fff;box-shadow:0 0 0 3px var(--pink),0 0 18px rgba(255,95,210,.75)}
  .nxc img{width:90%;height:90%;object-fit:contain}
  </style>
  <div id="hud">
   <div class="box"><span class="lab">SCORE</span><b class="num" id="score" data-t="0">0</b></div>
-  <div class="box"><span class="lab">BEST</span><b class="num" id="best" data-t="0">0</b></div>
+  <div class="box" id="bestBox"><span class="lab" id="bestLab">BEST</span><b class="num" id="best" data-t="0">0</b></div>
   <div class="nx"><span class="lab">NEXT</span><div class="nxc"><img id="nextImg" src="machico.webp" alt="つぎ: Machico"></div></div>
  </div>
 
@@ -182,6 +184,10 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
 .btn:disabled{filter:grayscale(.7) brightness(.8);cursor:default}
 .btn.sub{background:linear-gradient(180deg,#fff 0%,#eee6ff 55%,#cbb9ff 100%);color:#2a0a63;text-shadow:none;box-shadow:0 4px 0 #6a51b8,0 0 12px rgba(205,182,255,.45);font-size:15px;padding:0 16px}
 .btn.big{min-height:58px;font-size:22px;width:100%}
+.btn.ta{background:linear-gradient(180deg,#a6f4ff 0%,#3fc6ff 50%,#7b4dff 100%);text-shadow:0 2px 0 rgba(20,30,110,.85);box-shadow:0 4px 0 #1d2b7a,0 0 18px rgba(70,232,255,.6)}
+.tabs{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+.tabs button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.6);font-size:15px;color:#efe6ff;background:rgba(255,255,255,.08)}
+.tabs button[aria-selected=true]{background:#fff;color:#2a0a63;border-color:#fff;box-shadow:0 0 14px rgba(255,95,210,.6)}
 .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
 .x svg{width:22px;height:22px;fill:currentColor}
 .pill{display:inline-block;font:13px/1 var(--dot);letter-spacing:.04em;padding:6px 12px 5px;border-radius:999px;background:#fff;color:#1c0546;border:2px solid #1c0546;box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.4)}
@@ -224,6 +230,7 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
   <div class="evo lineup" id="lineup" aria-label="進化の順番"></div>
   <p class="ngnote"><img src="gray.webp" alt=""><span>灰色の<b>合成不可能めすもり</b>は、だれとも合成できないジャマもの。めすもりが生まれると浄化されるよ。</span></p>
   <div class="row"><button class="btn big" id="bStart" disabled>よみこみ中…</button></div>
+  <div class="row"><button class="btn big ta" id="bTA" disabled>タイムアタック（1分）</button></div>
   <div class="row"><button class="btn sub" id="bRank2">ランキング</button><button class="btn sub" id="bHow">あそびかた</button><button class="btn sub" id="bQR">QRでシェア</button></div>
   <p class="small" id="loadMsg">音が出ます（iPhoneはマナーモードを解除してね）</p>
  </section>
@@ -238,6 +245,7 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
    <li>灰色の<b>合成不可能めすもり</b>はだれとも合成できないジャマもの。<b>めすもりが生まれると浄化</b>されて消えるよ（+50点）。</li>
    <li><b>めすもり同士</b>がくっつくと<b>めすもりフィーバー</b>！ 2体とも消えて +500点。</li>
    <li>点線より上にはみ出したままだと<b>ゲームオーバー</b>。</li>
+   <li><b>タイムアタック</b>は1分間でどれだけスコアを出せるかの勝負！ ランキングも別々だよ。</li>
    <li>ゲームオーバーのあと、<b>なまえだけ</b>でランキングに登録できるよ（同じなまえはベストスコアが残る）。</li>
   </ol>
   <div class="row"><button class="btn" data-close>OK</button></div>
@@ -246,6 +254,7 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
  <section class="card" id="pRank" hidden>
   <button class="x" data-close aria-label="とじる"><svg><use href="#i-x"/></svg></button>
   <h2><span class="gl" data-t="RANKING">RANKING</span></h2>
+  <div class="tabs" role="tablist"><button role="tab" id="tEnd" aria-selected="true">エンドレス</button><button role="tab" id="tTA" aria-selected="false">タイムアタック</button></div>
   <span class="pill" id="rankSub">みんなのランキング</span>
   <ol class="rl" id="rankList"></ol>
   <p class="msg" id="rankMsg" aria-live="polite"></p>
@@ -253,7 +262,7 @@ claude-share{--claude-color:#2a0a63;--claude-background:#f3eaff;--claude-radius:
  </section>
 
  <section class="card" id="pOver" hidden>
-  <h2><span class="gl" data-t="GAME OVER">GAME OVER</span></h2>
+  <h2><span class="gl" id="oTitle" data-t="GAME OVER">GAME OVER</span></h2>
   <div class="final"><span class="lab">SCORE</span><b class="num" id="oScore" data-t="0">0</b></div>
   <span class="pill" id="oBest"></span>
   <form class="reg" id="fReg" autocomplete="off">
@@ -378,6 +387,8 @@ const Snd={ctx:null,out:null,wet:null,nb:null,on:store.get('mesumori.snd',true),
   this.sparkle(.2,18,.05);
  },
  warn(){ this.tone(932,0,.07,{type:'square',v:.045}); },
+ tick(last){ this.tone(last?1760:1320,0,.06,{type:'square',v:.05}); },
+ timeup(){ this.tone(1568,0,.12,{type:'square',v:.08}); this.tone(1568,.18,.12,{type:'square',v:.08}); this.tone(2093,.36,.55,{type:'triangle',v:.16,e:1}); this.sparkle(.4,8); },
  over(){ [784,659.25,523.25,392].forEach((f,i)=>this.tone(f,i*.18,.38,{type:'triangle',v:.16})); this.tone(196,.72,.9,{type:'triangle',v:.12}); },
  good(){ [987.77,1318.5,1975.5].forEach((f,i)=>this.tone(f,i*.08,.25,{type:'triangle',v:.12,e:1})); }
 };
@@ -385,24 +396,24 @@ const Snd={ctx:null,out:null,wet:null,nb:null,on:store.get('mesumori.snd',true),
 // ---- ranking (オンライン: Google Apps Script / なければ この端末) ----
 const Rank={
  online:/^https:\/\//.test(CFG.rankingUrl||''),
- key:'mesumori.rank.v1',
- local(){ const L=store.get(this.key,[]); return Array.isArray(L)?L:[]; },
- async list(){
-  if(!this.online) return this.local();
-  const u=CFG.rankingUrl+(CFG.rankingUrl.includes('?')?'&':'?')+'action=top&limit=50';
+ key(m){ return m==='ta'?'mesumori.rank.ta.v1':'mesumori.rank.v1'; },
+ local(m){ const L=store.get(this.key(m),[]); return Array.isArray(L)?L:[]; },
+ async list(m){
+  if(!this.online) return this.local(m);
+  const u=CFG.rankingUrl+(CFG.rankingUrl.includes('?')?'&':'?')+'action=top&limit=50&mode='+(m==='ta'?'ta':'end');
   const j=await getJSON(u);
   if(!j||!j.ok) throw new Error('ランキングを読みこめませんでした');
   return Array.isArray(j.scores)?j.scores:[];
  },
- async submit(name,score){
+ async submit(name,score,m){
   if(!this.online){
-   const L=this.local(),i=L.findIndex(r=>r.name===name);
+   const L=this.local(m),i=L.findIndex(r=>r.name===name);
    if(i>=0){ if(score>L[i].score){L[i].score=score;L[i].at=Date.now();} } else L.push({name,score,at:Date.now()});
    L.sort((a,b)=>b.score-a.score||a.at-b.at);
-   const top=L.slice(0,50); store.set(this.key,top);
+   const top=L.slice(0,50); store.set(this.key(m),top);
    return {rank:top.findIndex(r=>r.name===name)+1};
   }
-  const j=await getJSON(CFG.rankingUrl,{method:'POST',body:JSON.stringify({action:'submit',name,score})});
+  const j=await getJSON(CFG.rankingUrl,{method:'POST',body:JSON.stringify({action:'submit',name,score,mode:m==='ta'?'ta':'end'})});
   if(!j||!j.ok){
    const m={no_name:'なまえを入れてね',ng_word:'そのなまえは使えません',bad_score:'このスコアは登録できません',busy:'混みあっています。少し待ってもう一度ためしてね'};
    throw new Error(m[j&&j.error]||'登録できませんでした');
@@ -431,6 +442,8 @@ const imgReady=Promise.all([...LV,GRAY].map(d=>new Promise(res=>{const im=new Im
 // ---- state ----
 let M=null,engine=null,booted=false,ready=false;
 let state='title',paused=false,bodies=[],mq=[],fx=[],rings=[],texts=[],ghosts=[];
+const TA_SEC=60,bestKey=m=>m==='ta'?'mesumori.best.ta':'mesumori.best';
+let mode='end',finalMode='end',tLeft=TA_SEC,lastSec=0,rankMode='end';
 let score=0,shown=-1,best=store.get('mesumori.best',0)|0,finalScore=0,combo=0,lastM=-9,drops=0;
 let cur=0,nxt=1,aimX=W/2,cool=0,curT=0,danger=0,warnT=0,gt=0,rt=0,shake=0,flash=0;
 let seen=new Set(),lastG=false,aiming=false,submitted=false,busy=false,ret=null;
@@ -543,7 +556,7 @@ function clampAim(x){ const r=curDef().r; return Math.max(r+1,Math.min(W-r-1,x))
 function drop(){
  if(state!=='play'||paused||cur==null) return;
  makePiece(cur,clampAim(aimX),HANG_Y,{drop:true});
- Snd.drop(); drops++; cur=null; cool=.42;
+ Snd.drop(); drops++; cur=null; cool=mode==='ta'?.3:.42;
 }
 function checkDanger(s){
  let hit=false;
@@ -659,12 +672,13 @@ function tickFx(s){
 }
 
 // ---- HUD ----
+function setTxt(el,t){ if(el.textContent!==t){ el.textContent=t; el.dataset.t=t; } }
 function setNum(el,v){ const t=Number(v).toLocaleString('ja-JP'); if(el.textContent!==t){ el.textContent=t; el.dataset.t=t; } }
 function tickHud(s){
  if(shown!==score){
   if(shown<0||shown>score) shown=score;
   else shown=Math.min(score,shown+Math.max(1,Math.ceil((score-shown)*Math.min(1,s*12))));
-  setNum(elScore,shown); setNum(elBest,Math.max(best,shown));
+  setNum(elScore,shown); if(mode!=='ta') setNum(elBest,Math.max(best,shown));
  }
 }
 function updNext(){ const d=defOf(nxt); elNext.src=''+d.key+'.webp'; elNext.alt='つぎ: '+d.name; }
@@ -696,41 +710,55 @@ function show(id){ ov.hidden=!id; for(const p of ov.querySelectorAll('.card')) p
 function current(){ const p=[...ov.querySelectorAll('.card')].find(p=>!p.hidden); return ov.hidden||!p?null:p.id; }
 function openSub(id){ ret=current(); show(id); }
 function closeSub(){ show(ret||(state==='play'?(paused?'pPause':null):'pTitle')); ret=null; }
-function startGame(snap){
+function setMode(m){
+ mode=m==='ta'?'ta':'end'; best=store.get(bestKey(mode),0)|0;
+ $('bestLab').textContent=mode==='ta'?'TIME':'BEST'; $('bestBox').classList.remove('hurry');
+}
+function fmtT(t){ const c=Math.max(0,Math.ceil(t)); return Math.floor(c/60)+':'+String(c%60).padStart(2,'0'); }
+function startGame(snap,m){
+ setMode(m||(snap&&snap.md)||mode); tLeft=TA_SEC; lastSec=0;
  for(const b of bodies.slice()) kill(b);
  mq=[];fx=[];rings=[];texts=[];ghosts=[];
  score=0;shown=-1;combo=0;lastM=-9;drops=0;danger=0;warnT=0;gt=0;acc=0;flash=0;shake=0;lastG=false;submitted=false;
  seen=new Set([0]); cur=0; nxt=roll(); aimX=W/2; cool=0; curT=rt;
  if(snap&&Array.isArray(snap.ps)){
-  score=Math.max(0,snap.sc|0); drops=snap.dr|0;
+  score=Math.max(0,snap.sc|0); drops=snap.dr|0; if(mode==='ta'&&snap.tl>0) tLeft=Math.min(TA_SEC,+snap.tl);
   cur=valid(snap.cur)?snap.cur:0; nxt=valid(snap.nx)?snap.nx:roll();
   for(const q of snap.ps) if(Array.isArray(q)&&valid(q[0])){ makePiece(q[0],+q[1]||W/2,+q[2]||H/2,{landed:true,a:+q[3]||0}); if(q[0]!=='g') seen.add(q[0]); }
  }
  updNext(); state='play'; paused=false; show(null);
+ if(mode==='ta') setTxt(elBest,fmtT(tLeft)); else setNum(elBest,best);
  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
- if(!snap) banner(LV[0].name,LV[0].cp);
+ if(!snap) banner(mode==='ta'?'TIME ATTACK':LV[0].name,mode==='ta'?'1分間でどこまでいける?!':LV[0].cp,mode==='ta');
 }
 function pause(){ if(state!=='play'||paused) return; paused=true; aiming=false; show('pPause'); }
 function resume(){ if(state!=='play') return; paused=false; show(null); Snd.wake(); }
-function toTitle(){ state='title'; paused=false; for(const b of bodies.slice()) kill(b); show('pTitle'); }
-function gameOver(){
+function toTitle(){ state='title'; paused=false; for(const b of bodies.slice()) kill(b); setMode('end'); setNum(elBest,best); show('pTitle'); }
+function gameOver(why){
  if(state!=='play') return;
- state='over'; danger=0; aiming=false; finalScore=score; Snd.over(); vib(90);
- const nb=score>best&&score>0; if(nb){best=score;store.set('mesumori.best',best);} setNum(elBest,best);
+ const tu=why==='time';
+ state='over'; danger=0; aiming=false; finalScore=score; finalMode=mode; vib(90);
+ if(tu){ Snd.timeup(); flash=.5; banner('TIME UP!','',true); } else Snd.over();
+ const nb=score>best&&score>0; if(nb){best=score;store.set(bestKey(mode),best);}
+ $('bestBox').classList.remove('hurry'); if(mode!=='ta') setNum(elBest,best);
+ const tt=tu?'TIME UP!':'GAME OVER',ot=$('oTitle'); ot.textContent=tt; ot.dataset.t=tt;
  setTimeout(()=>{
   if(state!=='over') return;
   setNum($('oScore'),finalScore);
-  const ob=$('oBest'); ob.textContent=nb?'NEW RECORD!':'BEST '+best.toLocaleString('ja-JP'); ob.classList.toggle('nr',nb);
+  const ob=$('oBest'); ob.textContent=(mode==='ta'?'タイムアタック ':'')+(nb?'NEW RECORD!':'BEST '+best.toLocaleString('ja-JP')); ob.classList.toggle('nr',nb);
   regMsg.textContent=''; bReg.disabled=finalScore<=0; nm.value=store.get('mesumori.name','');
   show('pOver');
- },1000);
+ },tu?1400:1000);
 }
-async function openRank(hl){
- openSub('pRank');
- $('rankSub').textContent=Rank.online?'みんなのランキング':'この端末のランキング';
+async function openRank(hl,m){
+ if(current()!=='pRank') openSub('pRank');
+ rankMode=m||rankMode; const rm=rankMode;
+ $('tEnd').setAttribute('aria-selected',rm!=='ta'); $('tTA').setAttribute('aria-selected',rm==='ta');
+ $('rankSub').textContent=(rm==='ta'?'タイムアタック 1分 ・ ':'エンドレス ・ ')+(Rank.online?'みんなのランキング':'この端末のランキング');
  const ol=$('rankList'),msg=$('rankMsg'); ol.replaceChildren(); msg.textContent='よみこみ中…';
  try{
-  const L=await Rank.list();
+  const L=await Rank.list(rm);
+  if(rm!==rankMode) return;
   ol.replaceChildren(...L.slice(0,50).map((r,i)=>{
    const li=document.createElement('li'); if(i<3) li.className='m'+(i+1); if(hl&&r.name===hl) li.classList.add('me');
    const a=document.createElement('span'); a.className='rk'; a.textContent=i+1;
@@ -769,6 +797,12 @@ function frame(now){
   acc+=dt; let n=0;
   while(acc>=STEP&&n<12&&state==='play'){ grow(); M.Engine.update(engine,STEP); doMerges(); acc-=STEP; gt+=STEP/1000; n++; }
   if(n>=12) acc=0;
+  if(state==='play'&&mode==='ta'){
+   tLeft-=n*STEP/1000;
+   const sec=Math.ceil(Math.max(0,tLeft));
+   if(sec!==lastSec){ lastSec=sec; setTxt(elBest,fmtT(tLeft)); if(sec<=10&&sec>0){ Snd.tick(sec<=3); $('bestBox').classList.add('hurry'); } }
+   if(tLeft<=0) gameOver('time');
+  }
   if(state==='play'){
    checkDanger(s);
    if(cur==null){ cool-=s; if(cool<=0){ cur=nxt; nxt=roll(); updNext(); curT=rt; } }
@@ -798,14 +832,17 @@ document.addEventListener('pointerdown',()=>Snd.wake(),true);
 document.addEventListener('click',e=>{ if(e.target.closest('button')) Snd.click(); },true);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
 ov.addEventListener('click',e=>{ if(e.target.closest('[data-close]')) closeSub(); });
-$('bStart').onclick=()=>{ if(ready) startGame(); };
-$('bAgain').onclick=()=>startGame();
-$('bRetry').onclick=()=>startGame();
+$('bStart').onclick=()=>{ if(ready) startGame(null,'end'); };
+$('bTA').onclick=()=>{ if(ready) startGame(null,'ta'); };
+$('bAgain').onclick=()=>startGame(null,finalMode);
+$('bRetry').onclick=()=>startGame(null,mode);
+$('tEnd').onclick=()=>openRank(null,'end');
+$('tTA').onclick=()=>openRank(null,'ta');
 $('bResume').onclick=resume;
 $('bTitle').onclick=toTitle; $('bTitle2').onclick=toTitle;
 $('bPause').onclick=()=>{ if(state==='play') (paused?resume():pause()); };
-$('bRank').onclick=()=>{ if(state==='play'&&!paused) pause(); openRank(); };
-$('bRank2').onclick=()=>openRank(); $('bRank3').onclick=()=>openRank(store.get('mesumori.name',''));
+$('bRank').onclick=()=>{ if(state==='play'&&!paused) pause(); openRank(null,state==='title'?rankMode:mode); };
+$('bRank2').onclick=()=>openRank(null,rankMode); $('bRank3').onclick=()=>openRank(store.get('mesumori.name',''),finalMode);
 $('bHow').onclick=()=>openSub('pHow'); $('bHow2').onclick=()=>openSub('pHow');
 $('bQR').onclick=openQR; $('bQR2').onclick=openQR;
 $('bCopy').onclick=async()=>{ const u=shareURL(),m=$('qrMsg'); try{ await navigator.clipboard.writeText(u); m.textContent='コピーしました！'; }catch(e){ m.textContent='コピーできませんでした。上のリンクを長押ししてコピーしてね'; } };
@@ -819,7 +856,7 @@ fReg.addEventListener('submit',async e=>{
  store.set('mesumori.name',name);
  busy=true; bReg.disabled=true; regMsg.textContent='登録中…';
  try{
-  const r=await Rank.submit(name,finalScore);
+  const r=await Rank.submit(name,finalScore,finalMode);
   submitted=true; Snd.good();
   regMsg.textContent=r.rank?'登録しました！ いま '+r.rank+' 位だよ':'登録しました！';
  }catch(err){ regMsg.textContent=err.message; bReg.disabled=false; }
@@ -839,13 +876,13 @@ function init(d){
  new ResizeObserver(resize).observe(stage);
  imgReady.then(()=>{
   ready=true; prerender();
-  const b=$('bStart'); b.disabled=false; b.textContent='スタート';
+  const b=$('bStart'); b.disabled=false; b.textContent='エンドレス'; $('bTA').disabled=false;
   if(d&&Array.isArray(d.ps)&&d.ps.length){ startGame(d); pause(); }
  });
  requestAnimationFrame(t=>{ last=t; requestAnimationFrame(frame); });
 }
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot) hot.snapshot(()=>state==='play'?{v:1,sc:score,cur,nx:nxt,dr:drops,ps:bodies.map(b=>[b.pc.t,Math.round(b.position.x*10)/10,Math.round(b.position.y*10)/10,Math.round(b.angle*100)/100])}:{v:1});
+if(hot&&hot.snapshot) hot.snapshot(()=>state==='play'?{v:1,md:mode,tl:tLeft,sc:score,cur,nx:nxt,dr:drops,ps:bodies.map(b=>[b.pc.t,Math.round(b.position.x*10)/10,Math.round(b.position.y*10)/10,Math.round(b.angle*100)/100])}:{v:1});
 if(hot&&hot.ready){ hot.ready(d=>init(d||{})); setTimeout(()=>init({}),2500); }
 else init((hot&&hot.data)||{});
 }
